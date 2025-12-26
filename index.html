@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recherche Wikipédia</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 20px;
+    }
+    .container {
+      max-width: 700px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+    button {
+      padding: 10px 15px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    #resultat {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Recherche Wikipédia</h1>
+    <p>Entre un mot-clé et je t'explique ce que c'est 👇</p>
+    <input type="text" id="motCle" placeholder="Ex: Intelligence artificielle" />
+    <button onclick="rechercher()">Rechercher</button><div id="resultat"></div>
+
+  </div>  <script>
+    async function rechercher() {
+      const motCle = document.getElementById('motCle').value;
+      const resultatDiv = document.getElementById('resultat');
+      resultatDiv.innerHTML = 'Recherche en cours...';
+
+      if (!motCle) {
+        resultatDiv.innerHTML = 'Merci d\'entrer un mot-clé.';
+        return;
+      }
+
+      const url = `https://fr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(motCle)}`;
+
+      try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('Article non trouvé');
+        const data = await response.json();
+
+        resultatDiv.innerHTML = `
+          <h2>${data.title}</h2>
+          <p>${data.extract}</p>
+          <a href="${data.content_urls.desktop.page}" target="_blank">Lire sur Wikipédia</a>
+        `;
+      } catch (error) {
+        resultatDiv.innerHTML = 'Aucun résultat trouvé sur Wikipédia.';
+      }
+    }
+  </script></body>
+</html>
